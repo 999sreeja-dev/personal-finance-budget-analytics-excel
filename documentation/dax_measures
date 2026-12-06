@@ -1,1 +1,397 @@
+# DAX Measures Documentation
+
+## 1. Overview
+
+Data Analysis Expressions (DAX) measures were developed using Microsoft Excel Power Pivot to calculate dynamic financial KPIs and support interactive dashboard reporting.
+
+The measures respond to applicable filters and slicers through the relationships established in the data model.
+
+## 2. Income and Expense Analysis
+
+### Total Income
+
+Calculates total income while excluding reimbursements and transfers.
+
+```dax
+Total Income :=
+CALCULATE(
+    SUM(Transactions[Amount Received]),
+    Transactions[Transaction Type] = "Income"
+)
+```
+
+### Total Personal Expenses
+
+Calculates the individual's actual share of expenses rather than the total amount paid.
+
+```dax
+Total Personal Expenses :=
+CALCULATE(
+    SUM(Transactions[My expense]),
+    Transactions[Transaction Type] = "Expense"
+)
+```
+
+### Earned Income
+
+```dax
+Earned Income :=
+CALCULATE(
+    [Total Income],
+    Transactions[Category] = "Salary"
+)
+```
+
+### Parental Support
+
+```dax
+Parental Support :=
+CALCULATE(
+    [Total Income],
+    Transactions[Category] = "Parental Support"
+)
+```
+
+### Total Expense Transactions
+
+```dax
+Total Expense Transactions :=
+CALCULATE(
+    COUNTROWS(Transactions),
+    Transactions[Transaction Type] = "Expense"
+)
+```
+
+### Average Expense
+
+```dax
+Average Expense :=
+DIVIDE(
+    [Total Personal Expenses],
+    [Total Expense Transactions]
+)
+```
+
+## 3. Savings and Financial Performance
+
+### Net Savings
+
+Measures the difference between total income and personal expenses.
+
+```dax
+Net Savings :=
+[Total Income] - [Total Personal Expenses]
+```
+
+### Savings Rate
+
+Measures the proportion of income retained as savings.
+
+```dax
+Savings Rate :=
+DIVIDE([Net Savings], [Total Income])
+```
+
+### Expense to Income Ratio
+
+Measures the proportion of income consumed by expenses.
+
+```dax
+Expense to Income Ratio :=
+DIVIDE([Total Personal Expenses], [Total Income])
+```
+
+## 4. Spending Nature Analysis
+
+### Essential Expenses
+
+```dax
+Essential Expenses :=
+CALCULATE(
+    [Total Personal Expenses],
+    Transactions[Spending Nature] = "Essential"
+)
+```
+
+### Discretionary Expenses
+
+```dax
+Discretionary Expenses :=
+CALCULATE(
+    [Total Personal Expenses],
+    Transactions[Spending Nature] = "Discretionary"
+)
+```
+
+### Essential Expense Ratio
+
+```dax
+Essential Expense Ratio :=
+DIVIDE(
+    [Essential Expenses],
+    [Total Personal Expenses]
+)
+```
+
+### Discretionary Expense Ratio
+
+```dax
+Discretionary Expense Ratio :=
+DIVIDE(
+    [Discretionary Expenses],
+    [Total Personal Expenses]
+)
+```
+
+## 5. Expense Structure Analysis
+
+### Fixed Expenses
+
+```dax
+Fixed Expenses :=
+CALCULATE(
+    [Total Personal Expenses],
+    Transactions[Expense Type] = "Fixed"
+)
+```
+
+### Variable Expenses
+
+```dax
+Variable Expenses :=
+CALCULATE(
+    [Total Personal Expenses],
+    Transactions[Expense Type] = "Variable"
+)
+```
+
+### Fixed Expense Ratio
+
+```dax
+Fixed Expense Ratio :=
+DIVIDE(
+    [Fixed Expenses],
+    [Total Personal Expenses]
+)
+```
+
+### Variable Expense Ratio
+
+```dax
+Variable Expense Ratio :=
+DIVIDE(
+    [Variable Expenses],
+    [Total Personal Expenses]
+)
+```
+
+## 6. Cash Flow Analysis
+
+### Total Cash Inflow
+
+```dax
+Total Cash Inflow :=
+SUM(Transactions[Amount Received])
+```
+
+### Total Cash Outflow
+
+```dax
+Total Cash Outflow :=
+SUM(Transactions[Amount paid])
+```
+
+### Net Cash Flow
+
+```dax
+Net Cash Flow :=
+[Total Cash Inflow] - [Total Cash Outflow]
+```
+
+Recorded cash flow includes reimbursements and transfers, whereas income and personal expense measures exclude these transactions.
+
+Net cash flow represents recorded financial movements rather than a reconciled bank account balance.
+
+## 7. Shared Expense Analysis
+
+### Shared Expenses
+
+```dax
+Shared Expenses :=
+CALCULATE(
+    [Total Personal Expenses],
+    Transactions[Shared vs Individual] = "Shared"
+)
+```
+
+### Individual Expenses
+
+```dax
+Individual Expenses :=
+CALCULATE(
+    [Total Personal Expenses],
+    Transactions[Shared vs Individual] = "Individual"
+)
+```
+
+### Shared Expense Ratio
+
+```dax
+Shared Expense Ratio :=
+DIVIDE(
+    [Shared Expenses],
+    [Total Personal Expenses]
+)
+```
+
+### Individual Expense Ratio
+
+```dax
+Individual Expense Ratio :=
+DIVIDE(
+    [Individual Expenses],
+    [Total Personal Expenses]
+)
+```
+
+## 8. Reimbursement Analysis
+
+### Total Expected Reimbursement
+
+```dax
+Total Expected Reimbursement :=
+SUM(Transactions[Expected Reimbursement])
+```
+
+### Total Reimbursement Received
+
+```dax
+Total Reimbursement Received :=
+CALCULATE(
+    SUM(Transactions[Reimbursement Received]),
+    Transactions[Transaction Type] = "Expense"
+)
+```
+
+### Total Outstanding Reimbursement
+
+```dax
+Total Outstanding Reimbursement :=
+SUM(Transactions[Outstanding Reimbursement])
+```
+
+### Reimbursement Recovery Rate
+
+```dax
+Reimbursement Recovery Rate :=
+DIVIDE(
+    [Total Reimbursement Received],
+    [Total Expected Reimbursement]
+)
+```
+
+These measures monitor outstanding payments associated with shared expenses and help assess reimbursement recovery.
+
+Reimbursements are tracked against the original expense to avoid double counting repayment transactions.
+
+## 9. Budget Performance Analysis
+
+### Total Planned Budget
+
+```dax
+Total Planned Budget :=
+SUM(Budget[Planned Budget])
+```
+
+### Budget Variance
+
+```dax
+Budget Variance :=
+IF(
+    ISBLANK([Total Planned Budget]),
+    BLANK(),
+    [Total Planned Budget] - [Total Personal Expenses]
+)
+```
+
+Interpretation:
+
+- Positive variance: spending below budget.
+- Negative variance: spending above budget.
+- Zero variance: spending equal to budget.
+- Blank: no budget available.
+
+### Budget Utilisation
+
+```dax
+Budget Utilisation :=
+DIVIDE(
+    [Total Personal Expenses],
+    [Total Planned Budget]
+)
+```
+
+### Categories Over Budget
+
+```dax
+Categories Over Budget :=
+COUNTROWS(
+    FILTER(
+        VALUES(Mapping[Category]),
+        NOT(ISBLANK([Total Planned Budget])) &&
+        [Total Personal Expenses] > [Total Planned Budget]
+    )
+)
+```
+
+### Budget Exists
+
+```dax
+Budget Exists :=
+COUNTROWS(Budget)
+```
+
+This measure helps distinguish periods without a defined budget from periods with an allocated budget.
+
+Aggregate budget comparisons are most meaningful when the budget covers all relevant expense categories.
+
+## 10. DAX Functions and Techniques
+
+| Function | Application |
+|---|---|
+| SUM | Aggregating financial amounts |
+| CALCULATE | Modifying filter context |
+| DIVIDE | Safe ratio and percentage calculations |
+| COUNTROWS | Counting transactions and categories |
+| FILTER | Applying conditional filtering |
+| VALUES | Retrieving distinct category values |
+| IF | Conditional financial calculations |
+| ISBLANK | Identifying unavailable budget values |
+| BLANK | Returning missing results |
+| NOT | Logical condition evaluation |
+
+## 11. Measure Formatting
+
+| Measure Type | Format |
+|---|---|
+| Income and expenses | GBP currency |
+| Savings and cash flow | GBP currency |
+| Budget and variance | GBP currency |
+| Reimbursements | GBP currency |
+| Financial ratios | Percentage |
+| Transaction counts | Whole number |
+| Category counts | Whole number |
+
+## 12. Analytical Benefits
+
+- Dynamic monthly financial reporting.
+- Consistent KPI calculations across dashboard visuals.
+- Separation of personal spending from recorded cash movements.
+- Monitoring of essential and discretionary expenses.
+- Analysis of fixed and variable spending patterns.
+- Identification of budget overspending.
+- Monitoring of outstanding reimbursements.
+- Assessment of savings and financial performance.
+
+The DAX measures form the analytical foundation of the interactive financial dashboard and enable reusable, filter-responsive financial calculations.
 
