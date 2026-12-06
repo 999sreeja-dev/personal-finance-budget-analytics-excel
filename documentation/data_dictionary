@@ -1,1 +1,117 @@
+# Data Dictionary
+
+## 1. Overview
+
+The Personal Finance and Budget Analytics project uses four interconnected tables to support transaction analysis, budget monitoring, financial reporting and interactive dashboards.
+
+| Table | Purpose |
+|---|---|
+| Transactions | Records financial transactions and spending classifications |
+| Budget | Tracks planned and actual monthly expenses |
+| Mapping | Standardises expense categories and classifications |
+| Months | Provides a common time dimension for monthly analysis |
+
+## 2. Transactions Table
+
+| Column | Data Type | Description |
+|---|---|---|
+| Date | Date | Transaction date |
+| Description | Text | Description of the transaction |
+| Category | Text | Financial transaction category |
+| Amount | Decimal | Original transaction amount |
+| Transaction Type | Text | Expense, Income, Reimbursement or Transfer |
+| Split Between | Integer | Number of individuals sharing an expense |
+| My expense | Decimal | Personal share of the expense |
+| Amount paid | Decimal | Amount paid by the account holder |
+| Amount Received | Decimal | Amount received |
+| Payment Method | Text | Method used for payment |
+| Bank Account | Text | Account associated with the transaction |
+| Year | Integer | Year extracted from the transaction date |
+| Month | Text | Transaction month |
+| Month-Year | Date | Monthly reporting period |
+| Day | Integer | Day extracted from the transaction date |
+| Spending Nature | Text | Essential or discretionary spending |
+| Expense Type | Text | Fixed or variable expense |
+| Frequency | Text | Recurring or occasional expense |
+| Net Cash Flow | Decimal | Amount received minus amount paid |
+| Expected Reimbursement | Decimal | Amount expected from shared expenses |
+| Shared vs Individual | Text | Classification of expense ownership |
+| Reimbursement Received | Decimal | Reimbursement received against the original expense |
+| Outstanding Reimbursement | Decimal | Remaining reimbursement amount |
+| Reimbursement Status | Text | Current reimbursement recovery status |
+| Week of Month | Text | Weekly grouping within each month |
+
+## 3. Budget Table
+
+| Column | Data Type | Description |
+|---|---|---|
+| Month-Year | Date | Budget reporting period |
+| Category | Text | Budgeted expense category |
+| Previous Month Expenses | Decimal | Historical spending reference |
+| Planned Budget | Decimal | Allocated monthly budget |
+| Actual Expenses | Decimal | Actual personal spending |
+| Budget Variance | Decimal | Planned budget minus actual expenses |
+| Budget Utilisation | Percentage | Proportion of allocated budget consumed |
+| Budget Status | Text | Spending performance against the budget |
+
+## 4. Mapping Table
+
+| Column | Data Type | Description |
+|---|---|---|
+| Category | Text | Unique financial category |
+| Spending Nature | Text | Essential or discretionary classification |
+| Expense Type | Text | Fixed or variable classification |
+| Frequency | Text | Recurring or occasional classification |
+
+The mapping table ensures consistent expense classification and reduces repetitive manual data entry.
+
+## 5. Months Table
+
+| Column | Data Type | Description |
+|---|---|---|
+| Month-Year | Date | Unique monthly reporting period |
+| Month Number | Integer | Numerical representation of the month |
+| Year | Integer | Reporting year |
+| Sort Order | Integer | Chronological sorting key |
+| Month Label | Text | Formatted month and year for dashboard filters |
+
+## 6. Calculated Fields
+
+| Field | Calculation |
+|---|---|
+| Net Cash Flow | Amount Received - Amount Paid |
+| Expected Reimbursement | Maximum of zero and Amount Paid - My Expense, for expenses |
+| Outstanding Reimbursement | Maximum of zero and Expected Reimbursement - Reimbursement Received |
+| Budget Variance | Planned Budget - Actual Expenses |
+| Budget Utilisation | Actual Expenses / Planned Budget |
+| Net Savings | Total Income - Total Personal Expenses |
+| Savings Rate | Net Savings / Total Income |
+| Expense to Income Ratio | Total Personal Expenses / Total Income |
+
+## 7. Data Model Relationships
+
+| Primary Table | Related Table | Connecting Column | Relationship |
+|---|---|---|---|
+| Months | Transactions | Month-Year | One-to-Many |
+| Months | Budget | Month-Year | One-to-Many |
+| Mapping | Transactions | Category | One-to-Many |
+| Mapping | Budget | Category | One-to-Many |
+
+The model uses shared dimension tables to enable consistent filtering across transaction and budget data.
+
+## 8. Data Quality and Business Rules
+
+- Personal expenses are distinguished from total amounts paid.
+- Reimbursements are excluded from income calculations.
+- Transfers are excluded from income and expense calculations.
+- Shared expenses are analysed using the individual's share.
+- Outstanding reimbursements are tracked separately.
+- Positive budget variance indicates favourable budget performance.
+- Monthly reporting periods use consistent date formats.
+- Recorded cash flow is distinguished from personal spending and savings.
+- Missing budgets are distinguished from zero-value budgets.
+
+## 9. Data Privacy
+
+The public portfolio version is intended to use synthetic financial data to protect personal financial information while preserving the analytical structure and functionality of the project.
 
